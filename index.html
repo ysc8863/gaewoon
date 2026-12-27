@@ -1834,6 +1834,8 @@ body.el-el-locked .ritual.is-el-locked .field{ resize: none; }
   border: 1.5px solid var(--line-soft);
   color: var(--ink);
   text-align: left;
+  overflow: hidden;
+  isolation: isolate;
   transition: transform .12s ease-out, background .2s ease, border-color .2s ease;
 }
 .hurt-box:active{ transform: scale(.985); }
@@ -1868,13 +1870,206 @@ body.el-el-locked .ritual.is-el-locked .field{ resize: none; }
   line-height: 1.45;
   color: var(--quiet);
 }
-.hurt-box.is-swap .hb-text{ opacity: 0; transform: translateY(5px); }
 .hurt-box.is-wish{ background: var(--el-soft); border-color: var(--el-line); }
 .hurt-box.is-wish .hb-tag{ background: var(--el); color: var(--el-on); }
 .hurt-box.is-wish .hb-text{
   font-family: var(--serif);
   font-size: 20px;
   line-height: 1.55;
+}
+
+/* ---------- 평소에 나를 괴롭히는 말 — 오행별 밑줄 → 빛 번짐 → 제자리 변신 ----------
+   카드의 오행(state.currentEl)에 맞춰 밑줄이 달라요:
+     火 성냥이 그으며 타는 불꽃 밑줄 → 따뜻한 호박빛 번짐        (sfx_fire)
+     水 물방울이 굴러가며 그리는 잔물결 밑줄 → 맑은 하늘빛 번짐    (sfx_water)
+     土 테라코타 붓이 차분히 긋는 두꺼운 붓 밑줄 → 흙빛 모래 번짐 (sfx_earth)
+     木 새싹 끝이 자라며 잎을 틔우는 덩굴 밑줄 → 연한 민트빛 번짐  (sfx_wood)
+     金 은빛 한 줄이 번쩍 긋는 머리카락 밑줄 → 연한 은빛 번짐      (sfx_metal)
+   0.00–0.45s 밑줄 그리기 · 0.45–0.75s 빛 번짐 · 0.75–1.05s 문장 변신 + 빛 가라앉기 */
+.hurt-box > .hb-tag,
+.hurt-box > .hb-text,
+.hurt-box > .hb-hint{ position: relative; z-index: 1; }
+.hurt-box > .hb-tag,
+.hurt-box > .hb-hint{ transition: opacity .16s ease-out, transform .16s ease-out, background .2s ease, color .2s ease; }
+.hurt-box.is-firing{ pointer-events: none; }
+.hurt-box.is-firing > .hb-hint{ opacity: .35; }
+.hurt-box.is-out > .hb-tag,
+.hurt-box.is-out > .hb-text,
+.hurt-box.is-out > .hb-hint{ opacity: 0; transform: translateY(4px); }
+.hurt-box.is-in > .hb-tag,
+.hurt-box.is-in > .hb-text,
+.hurt-box.is-in > .hb-hint{ animation: hbContentIn .30s cubic-bezier(.25, .7, .3, 1) both; }
+@keyframes hbContentIn{ 0%{ opacity: 0; transform: translateY(6px); } 100%{ opacity: 1; transform: translateY(0); } }
+
+/* 빛 번짐 — 문장 뒤(z-index 0)에서 아래→위로 번지고, 변신과 함께 가라앉아요 */
+.hb-wash{
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  opacity: 0; transform-origin: 50% 100%; transform: scaleY(.18);
+  animation: hbWashBloom .30s .45s cubic-bezier(.25, .6, .3, 1) both, hbWashSettle .32s .75s ease-out both;
+}
+@keyframes hbWashBloom{ 0%{ opacity: 0; transform: scaleY(.18); } 55%{ opacity: 1; } 100%{ opacity: 1; transform: scaleY(1); } }
+@keyframes hbWashSettle{ 0%{ opacity: 1; } 100%{ opacity: 0; } }
+.hb-wash[data-tx="fire"]{
+  background:
+    radial-gradient(125% 95% at 50% 100%, rgba(255,208,138,.78) 0%, rgba(255,172,92,.50) 32%, rgba(255,150,80,.20) 58%, rgba(255,150,80,0) 80%),
+    linear-gradient(180deg, rgba(255,216,152,0) 4%, rgba(255,196,122,.28) 52%, rgba(255,176,94,.48) 100%);
+}
+.hb-wash[data-tx="water"]{
+  background:
+    radial-gradient(125% 95% at 50% 100%, rgba(176,224,245,.80) 0%, rgba(140,206,236,.52) 34%, rgba(128,198,232,.20) 60%, rgba(128,198,232,0) 80%),
+    linear-gradient(180deg, rgba(196,232,250,0) 6%, rgba(164,217,242,.26) 52%, rgba(142,206,236,.46) 100%);
+}
+.hb-wash[data-tx="earth"]{
+  background:
+    radial-gradient(125% 95% at 50% 100%, rgba(242,210,160,.82) 0%, rgba(216,170,112,.52) 34%, rgba(200,150,95,.22) 60%, rgba(200,150,95,0) 80%),
+    linear-gradient(180deg, rgba(246,218,174,0) 6%, rgba(228,188,138,.28) 52%, rgba(210,166,114,.48) 100%);
+}
+.hb-wash[data-tx="wood"]{
+  background:
+    radial-gradient(125% 95% at 50% 100%, rgba(204,240,198,.82) 0%, rgba(170,224,170,.52) 34%, rgba(150,212,156,.22) 60%, rgba(150,212,156,0) 80%),
+    linear-gradient(180deg, rgba(214,244,208,0) 6%, rgba(184,230,178,.28) 52%, rgba(162,216,162,.46) 100%);
+}
+.hb-wash[data-tx="metal"]{
+  background:
+    radial-gradient(125% 95% at 50% 100%, rgba(246,250,254,.88) 0%, rgba(222,231,241,.56) 34%, rgba(204,218,232,.22) 60%, rgba(204,218,232,0) 80%),
+    linear-gradient(180deg, rgba(250,252,255,0) 6%, rgba(232,239,246,.30) 52%, rgba(214,226,238,.50) 100%);
+}
+@media (prefers-color-scheme: dark){
+  .hb-wash[data-tx="fire"]{
+    background:
+      radial-gradient(125% 95% at 50% 100%, rgba(255,190,110,.56) 0%, rgba(255,150,70,.34) 34%, rgba(255,130,60,.14) 60%, rgba(255,130,60,0) 80%),
+      linear-gradient(180deg, rgba(255,200,130,0) 6%, rgba(255,180,100,.20) 54%, rgba(255,160,80,.36) 100%);
+  }
+  .hb-wash[data-tx="water"]{
+    background:
+      radial-gradient(125% 95% at 50% 100%, rgba(130,200,236,.50) 0%, rgba(100,175,220,.30) 34%, rgba(90,165,215,.12) 60%, rgba(90,165,215,0) 80%),
+      linear-gradient(180deg, rgba(150,210,240,0) 6%, rgba(120,190,230,.18) 54%, rgba(100,175,220,.32) 100%);
+  }
+  .hb-wash[data-tx="earth"]{
+    background:
+      radial-gradient(125% 95% at 50% 100%, rgba(230,180,120,.50) 0%, rgba(200,145,90,.30) 34%, rgba(185,130,80,.12) 60%, rgba(185,130,80,0) 80%),
+      linear-gradient(180deg, rgba(230,190,140,0) 6%, rgba(205,160,110,.18) 54%, rgba(190,140,90,.32) 100%);
+  }
+  .hb-wash[data-tx="wood"]{
+    background:
+      radial-gradient(125% 95% at 50% 100%, rgba(160,220,170,.50) 0%, rgba(120,190,130,.30) 34%, rgba(105,175,120,.12) 60%, rgba(105,175,120,0) 80%),
+      linear-gradient(180deg, rgba(180,230,185,0) 6%, rgba(140,205,150,.18) 54%, rgba(120,190,135,.32) 100%);
+  }
+  .hb-wash[data-tx="metal"]{
+    background:
+      radial-gradient(125% 95% at 50% 100%, rgba(214,230,246,.48) 0%, rgba(170,190,212,.28) 34%, rgba(150,172,198,.12) 60%, rgba(150,172,198,0) 80%),
+      linear-gradient(180deg, rgba(220,234,248,0) 6%, rgba(180,200,222,.16) 54%, rgba(160,182,208,.30) 100%);
+  }
+}
+
+/* 밑줄과 ‘그리는 손’ — 오행 공통 뼈대 */
+.hb-fx{ position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.hb-fx .hb-under{ position: absolute; left: var(--ul-x, 16px); top: var(--ul-y, 80px); width: var(--ul-w, 180px); height: var(--ul-h, 4px); }
+.hb-fx .hb-fill{
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 999px;
+  transform-origin: left center; transform: scaleX(0);
+  animation: hbDraw var(--draw, .45s) var(--ease, cubic-bezier(.3, .65, .35, 1)) both, hbSettle .32s .75s ease-out both;
+}
+@keyframes hbDraw{ 0%{ transform: scaleX(0); } 100%{ transform: scaleX(1); } }
+@keyframes hbSettle{ 0%{ opacity: 1; } 100%{ opacity: 0; } }
+.hb-fx .hb-tip{
+  position: absolute; top: var(--ul-y, 80px); opacity: 0;
+  animation: hbTipSweep var(--draw, .45s) var(--ease, cubic-bezier(.3, .65, .35, 1)) both;
+  will-change: transform, opacity;
+}
+.hb-fx .hb-tip svg{ display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes hbTipSweep{
+  0%{ opacity: 0; transform: translateX(-14px) rotate(var(--tip-r0, 0deg)) scale(.92); }
+  9%{ opacity: 1; }
+  86%{ opacity: 1; transform: translateX(calc(var(--ul-w, 180px) - 2px)) rotate(var(--tip-r1, 0deg)) scale(1); }
+  100%{ opacity: 0; transform: translateX(var(--ul-w, 180px)) rotate(var(--tip-r2, 0deg)) scale(.94); }
+}
+
+/* 火 — 성냥이 그으며 타는 불꽃 밑줄 */
+.hb-fx[data-tx="fire"] .hb-fill{
+  background: linear-gradient(90deg, rgba(255,190,104,.30) 0%, #FFAF55 14%, #FF8A33 52%, #FFC16B 82%, #FFE7AC 100%);
+  box-shadow: 0 0 6px 1.5px rgba(255,152,62,.70), 0 0 16px 5px rgba(255,122,42,.34);
+}
+.hb-fx[data-tx="fire"] .hb-tip-fire{
+  left: calc(var(--ul-x, 16px) - 46px); top: calc(var(--ul-y, 80px) - 10px); width: 54px; height: 20px;
+  transform-origin: 46px 10px; --tip-r0: -20deg; --tip-r1: -12deg; --tip-r2: -8deg;
+  filter: drop-shadow(0 0 4px rgba(255,160,70,.9)) drop-shadow(0 1px 2px rgba(70,30,8,.30));
+}
+
+/* 水 — 물방울이 굴러가며 그리는 잔물결 밑줄 */
+.hb-fx[data-tx="water"] .hb-under{ height: 9px; top: calc(var(--ul-y, 80px) - 2.5px); }
+.hb-fx[data-tx="water"] .hb-wave{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hb-fx[data-tx="water"] .hb-wave path{
+  fill: none; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+  animation: hbWaveDraw .45s cubic-bezier(.3, .65, .35, 1) both, hbSettle .32s .75s ease-out both;
+}
+.hb-fx[data-tx="water"] .hb-wave-glow{ stroke: rgba(116,196,232,.55); stroke-width: 5; filter: blur(1.4px); }
+.hb-fx[data-tx="water"] .hb-wave-line{ stroke: #58B2DC; stroke-width: 2.2; filter: drop-shadow(0 0 2.5px rgba(120,200,235,.9)); }
+@keyframes hbWaveDraw{ 0%{ stroke-dashoffset: 100; } 100%{ stroke-dashoffset: 0; } }
+.hb-fx[data-tx="water"] .hb-ripple{
+  position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  border: 1.5px solid rgba(110,190,230,.8); opacity: 0;
+  animation: hbRipple .44s ease-out both;
+}
+@keyframes hbRipple{ 0%{ opacity: 0; transform: scale(.2); } 14%{ opacity: .95; } 100%{ opacity: 0; transform: scale(2.2); } }
+.hb-fx[data-tx="water"] .hb-tip-water{
+  left: calc(var(--ul-x, 16px) - 13px); top: calc(var(--ul-y, 80px) - 32px); width: 26px; height: 34px;
+  transform-origin: 13px 32px; --tip-r0: -8deg; --tip-r1: 0deg; --tip-r2: 9deg;
+  filter: drop-shadow(0 0 4px rgba(120,200,240,.85)) drop-shadow(0 2px 2px rgba(30,80,110,.25));
+}
+
+/* 土 — 테라코타 붓이 차분히 긋는 두꺼운 붓 밑줄 */
+.hb-fx[data-tx="earth"]{ --ease: linear; }
+.hb-fx[data-tx="earth"] .hb-under{ height: 7px; top: calc(var(--ul-y, 80px) - 2px); }
+.hb-fx[data-tx="earth"] .hb-fill{
+  border-radius: 4px 6px 5px 4px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,236,202,.18) 0 3px, rgba(120,70,30,.08) 3px 5px),
+    linear-gradient(90deg, #B96C35 0%, #C98249 42%, #DB9C60 80%, #F0C48A 100%);
+  box-shadow: 0 1px 0 rgba(120,70,30,.30), 0 0 9px 2px rgba(196,120,62,.40), 0 0 18px 6px rgba(180,110,55,.18);
+}
+.hb-fx[data-tx="earth"] .hb-tip-earth{
+  left: calc(var(--ul-x, 16px) - 18px); top: calc(var(--ul-y, 80px) - 35px); width: 36px; height: 38px;
+  transform-origin: 18px 35px; --tip-r0: -28deg; --tip-r1: -22deg; --tip-r2: -18deg;
+  filter: drop-shadow(0 2px 2px rgba(70,40,15,.35));
+}
+
+/* 木 — 새싹 끝이 자라며 잎을 틔우는 덩굴 밑줄 */
+.hb-fx[data-tx="wood"] .hb-under{ height: 4px; top: calc(var(--ul-y, 80px) - 1px); }
+.hb-fx[data-tx="wood"] .hb-fill{
+  background: linear-gradient(90deg, #4C8F52 0%, #66AF6A 45%, #8ACD84 82%, #C4ECB5 100%);
+  box-shadow: 0 0 6px 1.5px rgba(120,190,120,.55), 0 0 14px 4px rgba(100,175,105,.25);
+}
+.hb-fx[data-tx="wood"] .hb-tip-wood{
+  left: calc(var(--ul-x, 16px) - 14px); top: calc(var(--ul-y, 80px) - 28px); width: 28px; height: 30px;
+  transform-origin: 14px 28px; --tip-r0: -14deg; --tip-r1: -8deg; --tip-r2: -4deg;
+  filter: drop-shadow(0 0 3px rgba(130,200,130,.85)) drop-shadow(0 1px 2px rgba(30,70,30,.3));
+}
+.hb-fx[data-tx="wood"] .hb-leaf{
+  position: absolute; width: 10px; height: 6px;
+  background: linear-gradient(135deg, #9BD896, #4A9051);
+  box-shadow: 0 0 4px rgba(110,190,115,.45);
+  transform-origin: 0 50%;
+  animation: hbLeafPop .26s cubic-bezier(.2, .8, .3, 1.25) both, hbSettle .32s .75s ease-out forwards;
+}
+.hb-fx[data-tx="wood"] .hb-leaf.up{ margin-top: -8px; border-radius: 100% 0 100% 0; --lr: -24deg; }
+.hb-fx[data-tx="wood"] .hb-leaf.down{ margin-top: 0; border-radius: 0 100% 0 100%; --lr: 24deg; }
+@keyframes hbLeafPop{ 0%{ opacity: 0; transform: rotate(var(--lr, 0deg)) scale(.1); } 55%{ opacity: 1; transform: rotate(var(--lr, 0deg)) scale(1.14); } 100%{ opacity: 1; transform: rotate(var(--lr, 0deg)) scale(1); } }
+
+/* 金 — 은빛 한 줄이 번쩍 긋는 머리카락 밑줄 + 반짝임 */
+.hb-fx[data-tx="metal"]{ --draw: .30s; --ease: cubic-bezier(.25, .55, .3, 1); }
+.hb-fx[data-tx="metal"] .hb-under{ height: 2.5px; top: calc(var(--ul-y, 80px) + 1px); }
+.hb-fx[data-tx="metal"] .hb-fill{
+  background: linear-gradient(90deg, rgba(186,202,218,.30) 0%, #B6C5D5 24%, #EEF4FA 48%, #FFFFFF 56%, #C2CFDD 74%, #F4F8FC 100%);
+  background-size: 220% 100%;
+  box-shadow: 0 0 4px .5px rgba(240,247,255,.9), 0 0 10px 2px rgba(190,210,230,.45);
+  animation: hbDraw var(--draw) var(--ease) both, hbMetalGlint .34s .05s ease-in-out both, hbSettle .32s .75s ease-out both;
+}
+@keyframes hbMetalGlint{ 0%{ background-position: 120% 0; } 100%{ background-position: -40% 0; } }
+.hb-fx[data-tx="metal"] .hb-tip-metal{
+  left: calc(var(--ul-x, 16px) - 14px); top: calc(var(--ul-y, 80px) - 13px); width: 28px; height: 28px;
+  transform-origin: 14px 14px; --tip-r0: -30deg; --tip-r1: 35deg; --tip-r2: 60deg;
+  filter: drop-shadow(0 0 4px rgba(225,238,250,.95)) drop-shadow(0 0 8px rgba(190,215,240,.6));
 }
 
 /* 이 말 카드 저장 — 탭해서 바뀐 ‘내가 정말 듣고 싶은 말’을 1장 카드로 */
@@ -6123,13 +6318,66 @@ function flashElementLight(key, ms) {
   btn.addEventListener('click', launch);
 })();
 
-/* ---------- 평소에 나를 괴롭히는 말 → 탭하면 그 자리에서 ‘내가 정말 듣고 싶은 말’로 변신 ---------- */
+/* ---------- 평소에 나를 괴롭히는 말 → 탭하면 그 자리에서 ‘내가 정말 듣고 싶은 말’로 변신 ----------
+   밑줄·소리·빛은 카드가 속한 오행(state.currentEl)을 따라가요 (火 성냥 · 水 물방울 · 土 붓 · 木 새싹 · 金 은빛).
+   0.00–0.45s 밑줄 그리기 · 0.45–0.75s 빛 번짐 · 0.75–1.05s 문장 변신 + 빛 가라앉기 */
 var hurtOn = {};
-var hurtSwapTimers = {};
+var hurtTimers = {};         /* 카드 번호 → [타이머 id] (변신 중 빠른 연타 막기) */
 var lastWishIdx = -1;
+var HURT_MATCH_SVG = '<svg viewBox="0 0 54 20" aria-hidden="true" focusable="false">' +
+  '<circle cx="46" cy="10.6" r="9.4" fill="#FFC773" opacity=".26"/>' +
+  '<circle cx="46" cy="10.6" r="6.4" fill="#FFA64D" opacity=".42"/>' +
+  '<rect x="1.5" y="8.6" width="41" height="4.2" rx="2.1" fill="#D9B183"/>' +
+  '<rect x="1.5" y="8.6" width="41" height="1.9" rx=".95" fill="#F5E2C4" opacity=".85"/>' +
+  '<circle cx="46" cy="10.6" r="4.9" fill="#C95520"/>' +
+  '<circle cx="46" cy="10.6" r="3.4" fill="#FF9A3D"/>' +
+  '<circle cx="45.5" cy="10.0" r="1.8" fill="#FFE9AE"/>' +
+  '</svg>';
+var HURT_DROP_SVG = '<svg viewBox="0 0 26 34" aria-hidden="true" focusable="false">' +
+  '<path d="M13 1.5 C 9 10, 3.5 15.5, 3.5 22.5 a 9.5 9.5 0 0 0 19 0 C 22.5 15.5, 17 10, 13 1.5 Z" fill="#69BEE4"/>' +
+  '<path d="M13 7.5 C 10.4 13, 7.4 16.6, 7.4 21.8 a 5.6 5.6 0 0 0 4 5.3 C 9.2 24, 10.6 15.4, 13 7.5 Z" fill="#C8EEFC" opacity=".85"/>' +
+  '<ellipse cx="10.2" cy="20.6" rx="1.8" ry="3" fill="#FFFFFF" opacity=".8" transform="rotate(18 10.2 20.6)"/>' +
+  '</svg>';
+var HURT_BRUSH_SVG = '<svg viewBox="0 0 36 38" aria-hidden="true" focusable="false">' +
+  '<rect x="15.5" y="0" width="7" height="17" rx="3" fill="#9A6A3C"/>' +
+  '<rect x="13.5" y="15" width="11" height="5" rx="1.6" fill="#C7A87E"/>' +
+  '<path d="M13.5 20 h11 l-2.2 9.5 -3.3 5.5 -3.3 -5.5 Z" fill="#C9783F"/>' +
+  '<path d="M15.2 21 h7.6 l-1.4 7.2 -2.4 4.2 -2.4 -4.2 Z" fill="#E2A86C" opacity=".8"/>' +
+  '</svg>';
+var HURT_SPROUT_SVG = '<svg viewBox="0 0 28 30" aria-hidden="true" focusable="false">' +
+  '<path d="M14 28 C 14 21, 14 15, 14 9" stroke="#4C8F52" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+  '<path d="M14 14 C 7.5 13, 4 8.5, 4 4.5 C 9 4, 13 7.5, 14 14 Z" fill="#6BB870"/>' +
+  '<path d="M14 12 C 20.5 10.5, 24 6.5, 24.5 2.5 C 19.5 2.5, 15.2 6, 14 12 Z" fill="#8FD08B"/>' +
+  '<circle cx="14" cy="6" r="2.1" fill="#C7EFB5"/>' +
+  '</svg>';
+var HURT_GLINT_SVG = '<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">' +
+  '<path d="M14 1.5 L 16.3 11.7 L 26.5 14 L 16.3 16.3 L 14 26.5 L 11.7 16.3 L 1.5 14 L 11.7 11.7 Z" fill="#FFFFFF"/>' +
+  '<path d="M14 6.5 L 15.2 12.8 L 21.5 14 L 15.2 15.2 L 14 21.5 L 12.8 15.2 L 6.5 14 L 12.8 12.8 Z" fill="#DCE9F5"/>' +
+  '<circle cx="14" cy="14" r="1.7" fill="#FFFFFF"/>' +
+  '</svg>';
+var HURT_TX_TIP = {
+  fire: '<span class="hb-tip hb-tip-fire">' + HURT_MATCH_SVG + '</span>',
+  water: '<span class="hb-tip hb-tip-water">' + HURT_DROP_SVG + '</span>',
+  earth: '<span class="hb-tip hb-tip-earth">' + HURT_BRUSH_SVG + '</span>',
+  wood: '<span class="hb-tip hb-tip-wood">' + HURT_SPROUT_SVG + '</span>',
+  metal: '<span class="hb-tip hb-tip-metal">' + HURT_GLINT_SVG + '</span>'
+};
+var HURT_FIRE_MS = { OUT: 590, SWAP: 750, END: 1080 };   /* 0.59s 숨김 → 0.75s 변신 → 1.08s 정리 */
+function hurtTxKey() { return HURTS[state.currentEl] ? state.currentEl : 'water'; }
+function hurtWavePath(n) {
+  var d = 'M0 5', seg = 100 / n;
+  for (var k = 0; k < n; k++) {
+    var x0 = k * seg;
+    d += ' Q ' + (x0 + seg * .25).toFixed(2) + ' 1.4 ' + (x0 + seg * .5).toFixed(2) + ' 5 T ' + (x0 + seg).toFixed(2) + ' 5';
+  }
+  return d;
+}
 function hurtList(el) { return HURTS[el || state.currentEl] || HURTS.water; }
 function clearHurtTimers() {
-  Object.keys(hurtSwapTimers).forEach(function (k) { if (hurtSwapTimers[k]) clearTimeout(hurtSwapTimers[k]); hurtSwapTimers[k] = null; });
+  Object.keys(hurtTimers).forEach(function (k) {
+    (hurtTimers[k] || []).forEach(function (t) { if (t) clearTimeout(t); });
+    hurtTimers[k] = [];
+  });
 }
 function openWishIndex() {
   if (lastWishIdx >= 0 && hurtOn[lastWishIdx]) return lastWishIdx;
@@ -6178,6 +6426,87 @@ function renderHurtBoxes() {
   }).join('');
   syncDecodeSave();
 }
+function removeHurtFire(b) {
+  if (!b) return;
+  var fx = b.querySelector('.hb-fx'); if (fx) fx.remove();
+  var wash = b.querySelector('.hb-wash'); if (wash) wash.remove();
+}
+function buildHurtFx(b, tx) {
+  /* 문장(.hb-text)의 실제 글자 폭·아래끝을 Range로 재서 그 밑에 오행별 밑줄을 놓아요 */
+  removeHurtFire(b);
+  var t = b.querySelector('.hb-text');
+  if (!t) return;
+  var tr = null;
+  try {
+    var range = document.createRange();
+    range.selectNodeContents(t);
+    tr = range.getBoundingClientRect();
+  } catch (e) { tr = null; }
+  if (!tr || (!tr.width && !tr.height)) tr = t.getBoundingClientRect();
+  if (!HURT_TX_TIP[tx]) tx = 'fire';
+  var fx = document.createElement('span');
+  fx.className = 'hb-fx';
+  fx.setAttribute('data-tx', tx);
+  fx.setAttribute('aria-hidden', 'true');
+  if (tx === 'water') {
+    var wd = hurtWavePath(Math.max(6, Math.round(tr.width / 12)));
+    fx.innerHTML = '<span class="hb-under"><svg class="hb-wave" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="hb-wave-glow" pathLength="100" vector-effect="non-scaling-stroke" d="' + wd + '"/>' +
+      '<path class="hb-wave-line" pathLength="100" vector-effect="non-scaling-stroke" d="' + wd + '"/>' +
+      '</svg></span>' + HURT_TX_TIP.water;
+  } else {
+    fx.innerHTML = '<span class="hb-under"><span class="hb-fill"></span></span>' + HURT_TX_TIP[tx];
+  }
+  b.appendChild(fx);
+  var fr = fx.getBoundingClientRect();
+  var x = Math.max(3, tr.left - fr.left);
+  var w = Math.max(24, Math.min(tr.width, fr.width - x - 3));
+  var y = Math.min(fr.height - 4, Math.max(12, tr.bottom - fr.top + 1));
+  fx.style.setProperty('--ul-x', x.toFixed(1) + 'px');
+  fx.style.setProperty('--ul-y', y.toFixed(1) + 'px');
+  fx.style.setProperty('--ul-w', w.toFixed(1) + 'px');
+  if (tx === 'water') {
+    /* 물방울이 지나간 자리에 작은 물결 고리 3개 */
+    [0.18, 0.46, 0.74].forEach(function (f) {
+      var r = document.createElement('span');
+      r.className = 'hb-ripple';
+      r.style.left = (x + w * f).toFixed(1) + 'px';
+      r.style.top = (y + 4).toFixed(1) + 'px';
+      r.style.animationDelay = (f * 0.42).toFixed(2) + 's';
+      fx.appendChild(r);
+    });
+  } else if (tx === 'wood') {
+    /* 덩굴 끝이 지나간 자리에 잎 4장이 차례로 돋아요 */
+    [[0.18, 'up'], [0.40, 'down'], [0.62, 'up'], [0.84, 'down']].forEach(function (lf) {
+      var leaf = document.createElement('span');
+      leaf.className = 'hb-leaf ' + lf[1];
+      leaf.style.left = (x + w * lf[0] - 2).toFixed(1) + 'px';
+      leaf.style.top = (y - 1).toFixed(1) + 'px';
+      leaf.style.animationDelay = (lf[0] * 0.44).toFixed(2) + 's, 0.75s';
+      fx.appendChild(leaf);
+    });
+  }
+  var wash = document.createElement('span');
+  wash.className = 'hb-wash';
+  wash.setAttribute('data-tx', tx);
+  wash.setAttribute('aria-hidden', 'true');
+  b.insertBefore(wash, b.firstChild);
+}
+function setHurtCardState(b, h, i, on) {
+  hurtOn[i] = !!on;
+  if (on) lastWishIdx = i;
+  else if (lastWishIdx === i) lastWishIdx = -1;
+  b.classList.toggle('is-wish', !!on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', (on ? '내가 정말 듣고 싶은 말: ' + h.wish : '평소에 나를 괴롭히는 말: ' + h.label) + '. 눌러서 바꾸기');
+  var tag = b.querySelector('.hb-tag');
+  var txt = b.querySelector('.hb-text');
+  var hint = b.querySelector('.hb-hint');
+  if (tag) tag.textContent = on ? '내가 정말 듣고 싶은 말' : '평소에 나를 괴롭히는 말';
+  if (txt) txt.textContent = on ? h.wish : h.label;
+  if (hint) hint.textContent = on ? '한 번 더 누르면 원래 문장으로' : '눌러서 마음에 닿는 말로 바꾸기';
+  syncDecodeSave();
+}
 function toggleHurt(i) {
   var wrap = $('#hurt-boxes');
   if (!wrap) return;
@@ -6185,20 +6514,37 @@ function toggleHurt(i) {
   if (!b) return;
   var h = hurtList()[i];
   if (!h) return;
-  if (hurtSwapTimers[i]) { clearTimeout(hurtSwapTimers[i]); hurtSwapTimers[i] = null; }
-  b.classList.add('is-swap');
-  hurtSwapTimers[i] = setTimeout(function () {
-    hurtSwapTimers[i] = null;
-    hurtOn[i] = !hurtOn[i];
-    if (hurtOn[i]) lastWishIdx = i;
-    else if (lastWishIdx === i) lastWishIdx = -1;
-    b.classList.toggle('is-wish', !!hurtOn[i]);
-    b.setAttribute('aria-pressed', hurtOn[i] ? 'true' : 'false');
-    b.setAttribute('aria-label', (hurtOn[i] ? '내가 정말 듣고 싶은 말: ' + h.wish : '평소에 나를 괴롭히는 말: ' + h.label) + '. 눌러서 바꾸기');
-    b.innerHTML = hurtBoxHtml(h, i);
-    b.classList.remove('is-swap');
-    syncDecodeSave();
-  }, 180);
+  if (b.classList.contains('is-firing')) return;      /* 변신 중 빠른 연타는 조용히 무시 */
+
+  var tx = hurtTxKey();                               /* 카드가 속한 오행: fire / water / earth / wood / metal */
+  /* 1) 클릭 즉시 그 오행의 sfx_*.mp3 — 오디오 ‘playing’ 이벤트를 기다리지 않고 애니메이션을 바로 시작 (Android WebView 안전) */
+  try { if (window.SajaSound && SajaSound[tx]) SajaSound[tx](); } catch (e) {}
+
+  var toWish = !hurtOn[i];
+  buildHurtFx(b, tx);                                 /* 2) 밑줄·빛 레이어를 문장 자리에 맞춰 놓기 */
+  b.classList.remove('is-in', 'is-out');
+  void b.offsetWidth;
+  b.classList.add('is-firing');
+
+  var timers = hurtTimers[i];
+  if (!timers) timers = hurtTimers[i] = [];
+  timers.forEach(function (t) { if (t) clearTimeout(t); });
+  timers.length = 0;
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+
+  later(function () { b.classList.add('is-out'); }, HURT_FIRE_MS.OUT);        /* 0.59s : 문장 잠시 숨김 */
+  later(function () {                                                         /* 0.75s : 새 문장으로 변신 */
+    setHurtCardState(b, h, i, toWish);
+    b.classList.remove('is-out');
+    b.classList.remove('is-in');
+    void b.offsetWidth;
+    b.classList.add('is-in');
+  }, HURT_FIRE_MS.SWAP);
+  later(function () {                                                         /* 1.08s : 빛 잔상 정리 */
+    b.classList.remove('is-firing', 'is-in', 'is-out');
+    removeHurtFire(b);
+    timers.length = 0;
+  }, HURT_FIRE_MS.END);
 }
 function resetDecode() {
   hurtOn = {};
@@ -6206,7 +6552,7 @@ function resetDecode() {
   clearHurtTimers();
   var wrap = $('#hurt-boxes');
   if (wrap) {
-    $$('.hurt-box', wrap).forEach(function (b) { b.classList.remove('is-swap', 'is-wish'); });
+    $$('.hurt-box', wrap).forEach(function (b) { b.classList.remove('is-swap', 'is-wish', 'is-firing', 'is-in', 'is-out'); removeHurtFire(b); });
     renderHurtBoxes();
   }
 }
