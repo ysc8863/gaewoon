@@ -1210,12 +1210,15 @@ body.el-el-locked .ritual.is-el-locked .field{ resize: none; }
 .offer .tiny{ margin-top: 10px; color: var(--ground); text-align: center; }
 
 /* 이런 분은 안 받아요 — 9,900원 안내 곁의 솔직한 신뢰 필터 3줄 */
+/* 다크모드에서도 글씨가 사라지지 않도록, 이 박스 색은 테마 변수(--ink/--quiet/--ground)를 쓰지 않고 고정한다.
+   (라이트: 감색 카드 위 크림 박스 / 다크: 크림 카드 위 모래색 박스 — 어느 테마에서도 진한 먹빛 글씨) */
 .not-for{
   margin-top: 16px;
   padding: 14px 16px 13px;
   border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--paper-2);
+  border: 1px solid #D3C6AE;
+  background: #EDE4D3;
+  color: #2E2922;
   text-align: left;
 }
 .not-for .nf-title{
@@ -1224,7 +1227,7 @@ body.el-el-locked .ritual.is-el-locked .field{ resize: none; }
   font-weight: 800;
   line-height: 1.4;
   letter-spacing: -.01em;
-  color: var(--ink);
+  color: #1F2430;
 }
 .not-for ul{ margin: 8px 0 0; display: grid; gap: 5px; }
 .not-for li{
@@ -1234,16 +1237,17 @@ body.el-el-locked .ritual.is-el-locked .field{ resize: none; }
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--quiet);
+  color: #2E2922;
   word-break: keep-all;
 }
-.not-for li::before{ content: ""; position: absolute; left: 1px; top: .66em; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); opacity: .75; }
-.not-for .nf-sub{ color: var(--faint); }
-.offer .not-for{ border-color: rgba(246, 239, 225, .26); background: rgba(255, 255, 255, .06); }
-.offer .not-for .nf-title{ color: var(--ground); }
-.offer .not-for li{ color: rgba(246, 239, 225, .86); }
-.offer .not-for li::before{ background: var(--ground); opacity: .55; }
-.offer .not-for .nf-sub{ color: rgba(246, 239, 225, .62); }
+.not-for li::before{ content: ""; position: absolute; left: 1px; top: .66em; width: 4px; height: 4px; border-radius: 50%; background: #7A6F5E; opacity: 1; }
+.not-for .nf-sub{ color: #5B5246; }
+/* 카드(#offer-card) 안에서도 같은 고정 팔레트를 유지 (다크모드에서 카드 배경이 크림색으로 뒤집혀도 글씨는 진한 먹빛) */
+.offer .not-for{ border-color: #D3C6AE; background: #EDE4D3; color: #2E2922; }
+.offer .not-for .nf-title{ color: #1F2430; }
+.offer .not-for li{ color: #2E2922; }
+.offer .not-for li::before{ background: #7A6F5E; opacity: 1; }
+.offer .not-for .nf-sub{ color: #5B5246; }
 
 /* ---------- 오늘의 작은 기록 ---------- */
 .record .rec-total{ margin-top: 8px; font-size: 17px; font-weight: 700; }
