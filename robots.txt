@@ -1,0 +1,2 @@
+User-agent: *
+Disallow: /gaewoon/open-ea10c3c6/
