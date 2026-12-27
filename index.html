@@ -2916,6 +2916,7 @@ body.ritual-live[data-element="metal"] .el-light-shimmer{ animation: metalGlint 
 /* 공개 무료 맛보기 — 제작자 모드 전환 UI 숨김 */
 .mode{ display: none !important; }
 #sheet-full{ display: none !important; }
+#sheet-cta{ text-decoration: none; }
 </style>
 </head>
 <body>
@@ -3115,7 +3116,7 @@ body.ritual-live[data-element="metal"] .el-light-shimmer{ animation: metalGlint 
           <p class="offer-price"><strong>9,900원</strong><span>· 평생 소장</span></p>
           <p class="offer-sub">구독 아님 · 추가 결제 없음</p>
           <button type="button" class="go js-paywall">9,900원 · 평생 소장 열기</button>
-          <p class="tiny">지금은 미리보기예요. 실제 결제는 아직 연결되어 있지 않아요.</p>
+          <p class="tiny">결제 버튼을 누르면 리틀리 결제 페이지가 새 창으로 열려요.</p>
         </section>
 
       </div>
@@ -3392,8 +3393,8 @@ body.ritual-live[data-element="metal"] .el-light-shimmer{ animation: metalGlint 
       <li>평생 소장 · 구독 아님 · 추가 결제 없음</li>
     </ul>
     <p class="sheet-price">9,900원<small>구독 아님 · 추가 결제 없음</small></p>
-    <button type="button" class="go" id="sheet-cta">9,900원 · 평생 소장 열기</button>
-    <p class="sheet-note">이 화면은 미리보기예요. 실제 결제는 아직 연결되어 있지 않아요.</p>
+    <a class="go" id="sheet-cta" href="https://litt.ly/gaewoon/sale/77o0ckA" target="_blank" rel="noopener noreferrer">9,900원 · 평생 소장 열기</a>
+    <p class="sheet-note">결제 버튼을 누르면 리틀리 결제 페이지가 새 창으로 열려요.</p>
   </div>
 </div>
 
@@ -6611,10 +6612,9 @@ function closePaywall() {
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !sheet.hidden) closePaywall();
   });
+  /* 무료 페이지: 9,900원 결제 CTA는 리틀리 결제 페이지로 새 탭 이동 (시트만 닫음) */
   var cta = $('#sheet-cta');
-  if (cta) cta.addEventListener('click', function () {
-    toast('지금은 미리보기예요. 실제 결제는 아직 연결되어 있지 않아요.');
-  });
+  if (cta) cta.addEventListener('click', function () { closePaywall(); });
   var full = $('#sheet-full');
   if (full) full.addEventListener('click', function () {
     closePaywall();
