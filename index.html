@@ -568,6 +568,22 @@ input[type="date"].field{ font-variant-numeric: tabular-nums; }
 .res-note{ margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--quiet); font-weight: 600; }
 .res-foot{ margin-top: 12px; font-size: 12.5px; line-height: 1.6; color: var(--quiet); }
 .result-go{ margin-top: 4px; }
+/* ---------- 개운 RPG 자동 연동 버튼 ---------- */
+.rpg-cta{
+  display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 13px 15px;
+  border-radius: 20px; background: var(--el-soft, var(--paper-2)); border: 1.5px solid var(--el-line, var(--line));
+  color: var(--ink); text-decoration: none; box-shadow: var(--shadow-soft);
+  transition: transform .12s ease-out;
+}
+.rpg-cta:active{ transform: scale(.98); }
+.rpg-cta-ic{
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--paper); border: 1px solid var(--el-line, var(--line)); color: var(--el-deep, var(--ink));
+}
+.rpg-cta-ic svg{ display: block; width: 24px; height: 24px; }
+.rpg-cta-body{ min-width: 0; display: block; }
+.rpg-cta-main{ display: block; font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; color: var(--el-deep, var(--ink)); }
+.rpg-cta-sub{ display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--quiet); }
 
 /* ---------- 직접 고르기 ---------- */
 .pick-list{ display: grid; gap: 10px; margin-top: 14px; }
@@ -4960,11 +4976,31 @@ function renderResult() {
     '</div>' +
     myWordsHtml +
     '<button type="button" class="go result-go" id="result-go">내 부족한 오행 개운하기 · ' + EL_INFO[pl].name + ' ' + EL_INFO[pl].han + ' →</button>' +
-    '<p class="res-foot">※ 간이 만세력 기준이에요. 절기·자시(23시) 경계에서 하루 정도 차이가 날 수 있고, 서머타임은 보정하지 않았어요. 숨은 글자(지장간)는 빼고 여덟 글자만 셌어요.</p>';
+    '<p class="res-foot">※ 간이 만세력 기준이에요. 절기·자시(23시) 경계에서 하루 정도 차이가 날 수 있고, 서머타임은 보정하지 않았어요. 숨은 글자(지장간)는 빼고 여덟 글자만 셌어요.</p>' +
+    rpgCtaHtml(lack, lackTxt);
 
   box.hidden = false;
   var go = $('#result-go');
   if (go) go.addEventListener('click', function () { requestElement(pl); });
+  var rpgCta = $('#rpg-cta');
+  if (rpgCta) {
+    try { localStorage.setItem('gaeun_saju_need', rpgCta.getAttribute('data-need')); } catch (e) {}
+    rpgCta.addEventListener('click', function () {
+      try { localStorage.setItem('gaeun_saju_need', rpgCta.getAttribute('data-need')); } catch (e) {}
+    });
+  }
+}
+
+/* 부족한 오행(여러 개면 쉼표로)을 개운 RPG로 넘기는 버튼 */
+function rpgCtaHtml(lack, lackTxt) {
+  var need = lack.join(',');
+  return '<a class="rpg-cta el-' + lack[0] + '" id="rpg-cta" href="rpg/?need=' + need + '" data-need="' + need + '">' +
+    '<span class="rpg-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 4.6 7l-.9 2.1a2.3 2.3 0 0 1-4.1.4L15 15H9l-1.6 2.5a2.3 2.3 0 0 1-4.1-.4L2.4 15A5 5 0 0 1 7 8Z"/><path d="M8 11v4M6 13h4"/><circle cx="16" cy="12" r=".9" fill="currentColor"/><circle cx="18.4" cy="14.2" r=".9" fill="currentColor"/></svg></span>' +
+    '<span class="rpg-cta-body">' +
+      '<span class="rpg-cta-main">🎮 내 부족한 기운으로 개운 RPG 시작하기 →</span>' +
+      '<span class="rpg-cta-sub">' + esc(lackTxt) + ' 기운에 맞춘 하루 퀘스트가 자동으로 깔려요</span>' +
+    '</span>' +
+  '</a>';
 }
 
 /* ---------- 3초 대화법 : 나 ↔ 상대 25조합(많은 오행 기준) + 내가 나에게 쓰는 편지 ---------- */

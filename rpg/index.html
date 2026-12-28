@@ -451,6 +451,51 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 @keyframes toastIn{0%{transform:translateY(8px); opacity:0;} 100%{transform:none; opacity:1;}}
 @keyframes toastOut{to{transform:translateY(6px); opacity:0;}}
 
+/* ---------- 내 사주 부족 기운 맞춤(오행 태그 · 배지) ---------- */
+.oel-water{ --oel:#1B607E; --oel-soft:#DCEBF2; --oel-line:#A6CBDE; --oel-ink:#124A63; --oel-on:#FFFFFF; }
+.oel-wood{  --oel:#3A6540; --oel-soft:#DFEAD8; --oel-line:#B4CFAB; --oel-ink:#254428; --oel-on:#FFFFFF; }
+.oel-fire{  --oel:#A8481F; --oel-soft:#F8DFD0; --oel-line:#E9B79E; --oel-ink:#7A2F10; --oel-on:#FFFFFF; }
+.oel-earth{ --oel:#85501F; --oel-soft:#F3E2CC; --oel-line:#DFBE98; --oel-ink:#5A3410; --oel-on:#FFFFFF; }
+.oel-metal{ --oel:#49535F; --oel-soft:#E4E8ED; --oel-line:#BEC7D2; --oel-ink:#2E3742; --oel-on:#FFFFFF; }
+@media (prefers-color-scheme: dark){
+  .oel-water{ --oel:#8FCBE6; --oel-soft:#1C3547; --oel-line:#3D6B86; --oel-ink:#C4E6F5; --oel-on:#0C1C26; }
+  .oel-wood{  --oel:#9FCD9D; --oel-soft:#213627; --oel-line:#44684B; --oel-ink:#C9E8C6; --oel-on:#102414; }
+  .oel-fire{  --oel:#F5A07A; --oel-soft:#3E2B22; --oel-line:#744C38; --oel-ink:#FBC9AE; --oel-on:#2C1206; }
+  .oel-earth{ --oel:#E6AE7E; --oel-soft:#3A2C20; --oel-line:#6A5138; --oel-ink:#F5D2AE; --oel-on:#2A190C; }
+  .oel-metal{ --oel:#B6C1CF; --oel-soft:#293344; --oel-line:#485872; --oel-ink:#DCE4EC; --oel-on:#111A26; }
+}
+.el-tag{
+  display:inline-flex; align-items:center; align-self:flex-start; gap:3px;
+  padding:2px 8px 2px 6px; border-radius:999px; border:1.5px solid var(--oel-line);
+  background:var(--oel-soft); color:var(--oel-ink);
+  font-size:11.5px; font-weight:800; line-height:1.35; letter-spacing:.01em; white-space:nowrap;
+}
+.el-tag .el-em{ font-size:12px; line-height:1; }
+.quest.boss .sprite-frame{ border-color:var(--gold-fill); }
+.saju-bar{ margin-top:12px; padding:11px 12px 12px; border-radius:12px; min-width:0; }
+.saju-bar.saju-on{ background:var(--oel-soft); border-color:var(--oel-line); box-shadow:2px 2px 0 var(--shadow); }
+.saju-bar.saju-quiet{ background:var(--panel-2); border-style:dashed; box-shadow:none; }
+.saju-badge{ display:block; font-family:Galmuri11, Pretendard, sans-serif; font-size:14px; line-height:1.4; color:var(--oel-ink); letter-spacing:.1px; overflow-wrap:anywhere; }
+.saju-badge .saju-em{ font-size:15px; }
+.saju-linked{ display:inline-block; margin-left:3px; padding:1px 7px 2px; border-radius:999px; background:var(--oel); color:var(--oel-on); font-family:Pretendard, sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0; line-height:1.4; vertical-align:1px; white-space:nowrap; }
+.saju-sub{ margin-top:3px; font-size:12px; line-height:1.45; color:var(--oel-ink); font-weight:600; overflow-wrap:anywhere; }
+.saju-merge{ margin-top:3px; font-size:11.5px; line-height:1.45; color:var(--quiet); }
+.saju-picks{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:9px; padding-top:9px; border-top:1.5px dashed var(--line-soft); }
+.saju-quiet .saju-picks{ margin-top:0; padding-top:0; border-top:0; }
+.saju-pick-label{ flex:0 0 auto; font-size:11.5px; font-weight:700; color:var(--quiet); }
+.saju-chips{ display:flex; flex-wrap:wrap; gap:5px; min-width:0; }
+.saju-chip{
+  display:inline-flex; align-items:center; gap:3px; min-height:34px; padding:2px 9px;
+  border-radius:999px; border:1.5px solid var(--oel-line); background:var(--panel); color:var(--oel-ink);
+  font-size:12px; font-weight:700; line-height:1.3; cursor:pointer;
+}
+.saju-chip .el-em{ font-size:12px; line-height:1; }
+.saju-chip[aria-pressed="true"]{ background:var(--oel); border-color:var(--oel); color:var(--oel-on); font-weight:800; }
+.saju-chip:active{ transform:scale(.96); }
+.saju-reset{ border-style:dashed; border-color:var(--dash); background:transparent; color:var(--quiet); font-weight:600; }
+.saju-link{ display:inline-block; margin-top:8px; font-size:12px; font-weight:700; color:var(--red); text-decoration:none; }
+.saju-link:active{ opacity:.7; }
+
 /* ---------- wide ---------- */
 @media (min-width:760px){
   .app{max-width:880px; padding:0 22px calc(92px + env(safe-area-inset-bottom));}
@@ -480,6 +525,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   <main>
     <section class="panel" id="panel-quest">
       <div class="hud" id="hud"></div>
+      <div id="sajuBar"></div>
       <div id="clearBanner"></div>
       <div class="sec-head"><h2 class="sec-title">오늘의 몬스터</h2><span class="sec-count" id="questCount"></span></div>
       <div class="quest-list" id="questList"></div>
@@ -934,6 +980,85 @@ function defaultShop(){
   ];
 }
 
+/* ================= 내 사주 부족 기운(오행) 맞춤 퀘스트 ================= */
+const EL_META = {
+  water:{emoji:'💧', name:'물', han:'水'},
+  wood:{emoji:'🌿', name:'나무', han:'木'},
+  fire:{emoji:'🔥', name:'불', han:'火'},
+  earth:{emoji:'🪨', name:'흙', han:'土'},
+  metal:{emoji:'⚙️', name:'쇠', han:'金'}
+};
+const EL_PICK_ORDER = ['wood', 'fire', 'earth', 'metal', 'water'];
+const EL_ALIAS = {
+  water:'water', wood:'wood', fire:'fire', earth:'earth', metal:'metal',
+  '물':'water', '나무':'wood', '불':'fire', '흙':'earth', '쇠':'metal',
+  '목':'wood', '화':'fire', '토':'earth', '금':'metal', '수':'water',
+  '木':'wood', '火':'fire', '土':'earth', '金':'metal', '水':'water'
+};
+const EL_QUESTS = {
+  water: [
+    {name:'따뜻한 물 한 잔 마시기', lv:1, xp:15, gold:15, sprite:'drop'},
+    {name:'잠들기 1시간 전 폰 내려놓기', lv:4, xp:40, gold:40, sprite:'wind'},
+    {name:'오늘 할 일 10분만 쉬며 숨 고르기', lv:9, xp:100, gold:100, sprite:'owl'}
+  ],
+  wood: [
+    {name:'바깥 공기 10분 산책하기', lv:1, xp:15, gold:15, sprite:'wind'},
+    {name:'미뤄 둔 일 1개 첫 줄만 시작하기', lv:4, xp:40, gold:40, sprite:'ink'},
+    {name:'스트레칭 10분으로 몸 펴기', lv:9, xp:100, gold:100, sprite:'rock'}
+  ],
+  fire: [
+    {name:'햇빛 아래 10분 서 있기', lv:1, xp:15, gold:15, sprite:'flame'},
+    {name:'오늘 기분 좋았던 일 1줄 적기', lv:4, xp:40, gold:40, sprite:'ink'},
+    {name:'고마운 사람에게 짧은 안부 보내기', lv:9, xp:100, gold:100, sprite:'owl'}
+  ],
+  earth: [
+    {name:'제때 따뜻한 한 끼 챙겨 먹기', lv:1, xp:15, gold:15, sprite:'rock'},
+    {name:'책상 위 물건 3개 제자리에 두기', lv:4, xp:40, gold:40, sprite:'ink'},
+    {name:'걱정되는 일 종이에 3줄만 덜어내기', lv:9, xp:100, gold:100, sprite:'owl'}
+  ],
+  metal: [
+    {name:'안 쓰는 사진·알림 5개 지우기', lv:1, xp:15, gold:15, sprite:'wind'},
+    {name:'오늘 끝낼 1개만 남기고 나머지 내일로 미루기', lv:4, xp:40, gold:40, sprite:'ink'},
+    {name:'밤 9시에 할 일 덮고 깔끔하게 마무리하기', lv:9, xp:100, gold:100, sprite:'owl'}
+  ]
+};
+const K_SAJU_NEED = 'gaeun_saju_need';    /* 개운한 사주 페이지가 써 두는 부족 오행 */
+const K_SAJU_APPLIED = 'rpg_saju_need';   /* 이 RPG에 마지막으로 깔아 둔 부족 오행 */
+function parseNeed(raw){
+  if(raw == null) return [];
+  let s = String(raw).trim();
+  if(!s) return [];
+  if(s.charAt(0) === '['){
+    try{ const a = JSON.parse(s); if(Array.isArray(a)) s = a.join(','); }catch(e){}
+  }
+  const out = [];
+  s.split(/[\s,;/|+]+/).forEach(function(tok){
+    const t = tok.replace(/\(.*$/, '').replace(/^["']|["']$/g, '').trim();
+    if(!t) return;
+    const key = EL_ALIAS[t] || EL_ALIAS[t.toLowerCase()];
+    if(key && out.indexOf(key) < 0) out.push(key);
+  });
+  return out;
+}
+function buildElementQuests(need){
+  const out = [];
+  function add(el, idx){
+    const t = EL_QUESTS[el][idx];
+    out.push({id:'saju_'+el+'_'+idx, name:t.name, lv:t.lv, xp:t.xp, gold:t.gold, sprite:t.sprite, done:false, el:el, src:'saju'});
+  }
+  if(need.length === 1){
+    add(need[0], 0); add(need[0], 1); add(need[0], 2);
+    return out;
+  }
+  /* 여러 오행이 부족하면: 각 부족 기운에서 1개씩 골고루 먼저 */
+  need.forEach(function(el){ add(el, 0); });
+  let i = 0;
+  while(out.length < 5 && i < need.length){ add(need[i], 1); i++; }
+  add(need[0], 2);                        /* 메인 기운 보스 */
+  if(need.length === 2) add(need[1], 2);  /* 둘 다 부족하면 보스도 하나씩 */
+  return out;
+}
+
 /* ================= storage (개별 키, 로드 시 덮어쓰지 않음) ================= */
 const K = {
   xp:'rpg_xp', gold:'rpg_gold', quests:'rpg_quests', inv:'rpg_inv',
@@ -964,7 +1089,9 @@ function loadQuests(){
       xp: Math.max(1, parseInt(q.xp, 10) || 15),
       gold: Math.max(1, parseInt(q.gold, 10) || 15),
       sprite: SPRITES[q.sprite] && SPRITE_NAMES[q.sprite] ? q.sprite : 'drop',
-      done: !!q.done
+      done: !!q.done,
+      el: (q.el && EL_META[q.el]) ? q.el : null,
+      src: q.src === 'saju' ? 'saju' : null
     };
   });
 }
@@ -988,6 +1115,76 @@ const state = {
 };
 if(state.xp < 0) state.xp = 0;
 if(state.gold < 0) state.gold = 0;
+const saju = { need: [], merged: false };   /* 사주 연동 상태(메모리) */
+function isPristineDefaults(list){
+  const d = defaultQuests();
+  if(list.length !== d.length) return false;
+  return list.every(function(q, i){ return q.id === d[i].id && !q.done && !q.el && !q.src; });
+}
+function applySajuQuests(need){
+  const built = buildElementQuests(need);
+  const existing = state.quests;
+  let kept;
+  if(isPristineDefaults(existing)){
+    kept = [];
+    saju.merged = false;
+  }else{
+    kept = existing.filter(function(q){
+      if(q.src === 'saju') return !!q.done;   /* 지난 맞춤 퀘스트 중 오늘 이미 처치한 것만 남김 */
+      return true;                             /* 직접 추가한 몬스터는 그대로 보존 */
+    });
+    saju.merged = kept.length > 0;
+  }
+  state.quests = kept.concat(built);
+  save(K.quests, state.quests);
+}
+function setNeedUrl(key){
+  try{
+    const u = new URL(location.href);
+    if(key) u.searchParams.set('need', key); else u.searchParams.delete('need');
+    history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+  }catch(e){}
+}
+function initSaju(){
+  const urlNeed = parseNeed(new URLSearchParams(location.search).get('need'));
+  const fallbackNeed = parseNeed(lsRaw(K_SAJU_NEED));
+  const need = urlNeed.length ? urlNeed : fallbackNeed;
+  const key = need.join(',');
+  const applied = lsRaw(K_SAJU_APPLIED) || '';
+  let fresh = false;
+  if(key && key !== applied){
+    applySajuQuests(need);
+    try{ localStorage.setItem(K_SAJU_APPLIED, key); localStorage.setItem(K_SAJU_NEED, key); }catch(e){}
+    fresh = true;
+  }
+  saju.need = need;
+  return fresh;
+}
+function pickSajuElement(el){
+  if(!EL_META[el]) return;
+  if(saju.need.length === 1 && saju.need[0] === el) return;
+  applySajuQuests([el]);
+  saju.need = [el];
+  try{ localStorage.setItem(K_SAJU_NEED, el); localStorage.setItem(K_SAJU_APPLIED, el); }catch(e){}
+  setNeedUrl(el);
+  renderAll();
+  if(typeof sfx !== 'undefined' && sfx.ok) sfx.ok();
+  toast(EL_META[el].emoji + ' ' + EL_META[el].name + ' 기운에 맞춘 퀘스트로 바꿨어요');
+}
+function clearSajuNeed(){
+  const kept = state.quests.filter(function(q){ return q.src !== 'saju' || q.done; });
+  const have = {};
+  kept.forEach(function(q){ have[q.id] = 1; });
+  const add = defaultQuests().filter(function(q){ return !have[q.id]; });
+  state.quests = kept.concat(add);
+  save(K.quests, state.quests);
+  saju.need = [];
+  try{ localStorage.removeItem(K_SAJU_NEED); localStorage.removeItem(K_SAJU_APPLIED); }catch(e){}
+  setNeedUrl('');
+  renderAll();
+  if(typeof sfx !== 'undefined' && sfx.tick) sfx.tick();
+  toast('기본 퀘스트로 되돌렸어요');
+}
 
 /* ================= audio ================= */
 let audioCtx = null;
@@ -1142,13 +1339,52 @@ function renderHud(){
     + '<div class="hud-foot"><span>다음 레벨까지 '+(li.need - li.cur)+' XP</span><span>오늘 처치 '+tKills+'마리</span></div>';
 }
 
+/* ================= render: saju bar ================= */
+function renderSajuBar(){
+  const bar = document.getElementById('sajuBar');
+  if(!bar) return;
+  const need = saju.need || [];
+  const chips = EL_PICK_ORDER.map(function(el){
+    const m = EL_META[el];
+    const on = need.indexOf(el) >= 0;
+    return '<button type="button" class="saju-chip oel-'+el+'" data-act="saju-pick" data-el="'+el+'" aria-pressed="'+(on ? 'true' : 'false')+'" aria-label="'+esc(m.name + ' ' + m.han + ' 기운으로 맞추기')+'"><span class="el-em" aria-hidden="true">'+m.emoji+'</span>'+m.name+'</button>';
+  }).join('');
+  if(need.length){
+    const main = need[0], mm = EL_META[main];
+    const others = need.slice(1).map(function(k){ const m = EL_META[k]; return m.emoji + ' ' + m.name + '(' + m.han + ')'; }).join(' · ');
+    bar.innerHTML =
+      '<div class="saju-bar saju-on card oel-'+main+'">'
+      + '<div class="saju-badge"><span class="saju-em" aria-hidden="true">'+mm.emoji+'</span> '+mm.name+'('+mm.han+') 기운 보충 모드 <span class="saju-linked">· 사주 연동됨</span></div>'
+      + '<div class="saju-sub">내 사주에 부족한 기운에 맞춘 퀘스트예요' + (others ? ' · ' + others + '도 함께 채워요' : '') + '</div>'
+      + (saju.merged ? '<div class="saju-merge">직접 추가한 몬스터는 그대로 두고, 부족한 기운 퀘스트를 더했어요.</div>' : '')
+      + '<div class="saju-picks">'
+      +   '<span class="saju-pick-label">내 사주 부족한 기운 고르기</span>'
+      +   '<div class="saju-chips">' + chips + '<button type="button" class="saju-chip saju-reset" data-act="saju-clear">기본 퀘스트로</button></div>'
+      + '</div>'
+      + '</div>';
+  }else{
+    bar.innerHTML =
+      '<div class="saju-bar saju-quiet card">'
+      + '<div class="saju-picks">'
+      +   '<span class="saju-pick-label">내 사주 부족한 기운 고르기</span>'
+      +   '<div class="saju-chips">' + chips + '</div>'
+      + '</div>'
+      + '<a class="saju-link" href="https://ysc8863.github.io/gaewoon/">개운한 사주에서 내 부족한 오행 찾기 →</a>'
+      + '</div>';
+  }
+}
+
 /* ================= render: quests ================= */
 function questCardHTML(q, i, arr){
   const n = arr ? arr.length : 1;
   const done = !!q.done;
   const isBoss = q.lv >= 8;
   const sp = SPRITES[q.sprite] ? q.sprite : 'drop';
-  return '<div class="quest card'+(done ? ' done' : '')+'" data-id="'+esc(q.id)+'">'
+  const elKey = (q.el && EL_META[q.el]) ? q.el : null;
+  const elTag = elKey
+    ? '<span class="el-tag oel-'+elKey+'"><span class="el-em" aria-hidden="true">'+EL_META[elKey].emoji+'</span>'+EL_META[elKey].name+' 기운</span>'
+    : '';
+  return '<div class="quest card'+(done ? ' done' : '')+(isBoss ? ' boss' : '')+'" data-id="'+esc(q.id)+'"'+(elKey ? ' data-el="'+elKey+'"' : '')+'>'
     + '<button type="button" class="quest-main" data-act="kill" data-id="'+esc(q.id)+'" aria-label="'+esc(q.name)+' 처치"'+ (done ? ' aria-disabled="true"' : '') +'>'
     +   '<span class="sprite-frame mon-'+sp+'">'
     +     spriteSVG(SPRITES[sp])
@@ -1156,6 +1392,7 @@ function questCardHTML(q, i, arr){
     +     '<span class="fx" aria-hidden="true"></span>'
     +   '</span>'
     +   '<span class="quest-info">'
+    +     elTag
     +     '<span class="quest-name">'+esc(q.name)+'</span>'
     +     '<span class="quest-meta">'
     +       '<span class="chip lv">Lv.'+q.lv+(isBoss ? ' · 보스' : '')+'</span>'
@@ -1342,6 +1579,7 @@ function renderLog(){
 let curTab = 'quest';
 function renderAll(){
   renderHud();
+  renderSajuBar();
   renderQuests();
   renderShop();
   renderStatus();
@@ -1835,6 +2073,8 @@ document.addEventListener('click', function(e){
     if(act === 'use-coupon'){ askUseCoupon(actEl.dataset.uid); return; }
     if(act === 'equip' || act === 'unequip'){ toggleEquip(actEl.dataset.id); return; }
     if(act === 'reset-day'){ askResetDay(); return; }
+    if(act === 'saju-pick'){ pickSajuElement(actEl.dataset.el); return; }
+    if(act === 'saju-clear'){ clearSajuNeed(); return; }
     return;
   }
   const tabBtn = e.target.closest('.tab-btn');
@@ -1865,7 +2105,12 @@ document.addEventListener('keydown', function(e){
   try{ savedTab = sessionStorage.getItem('rpg_tab') || 'quest'; }catch(e){}
   switchTab(savedTab, true);
   updateSoundBtn();
+  const sajuFresh = initSaju();
   renderAll();
+  if(sajuFresh && saju.need.length){
+    const m = EL_META[saju.need[0]];
+    toast(m.emoji + ' 사주에 부족한 ' + m.name + ' 기운 맞춤 퀘스트를 깔았어요');
+  }
 })();
 </script>
 </body>
